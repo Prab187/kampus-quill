@@ -96,6 +96,20 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('deleting homework can be undone', (tester) async {
+    final store = await _pump(tester);
+    await _tab(tester, 'Homework');
+    final before = store.data.homework.map((h) => h.id).toList();
+    await tester.tap(find.byTooltip('Delete').first);
+    await tester.pumpAndSettle();
+    expect(store.data.homework.length, before.length - 1);
+    expect(find.text('Deleted'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.data.homework.map((h) => h.id).toList(), before);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('timetable edits are saved', (tester) async {
     final store = await _pump(tester);
     await _tab(tester, 'Timetable');
