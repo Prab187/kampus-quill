@@ -90,8 +90,10 @@ class HomeworkScreen extends StatelessWidget {
                             ),
                             if (name == 'Done')
                               TextButton(
-                                onPressed: () => store.update(
-                                  (d) => d.homework.removeWhere((h) => h.done),
+                                onPressed: () => _removeWithUndo(
+                                  context,
+                                  (h) => h.done,
+                                  'Cleared ${items.length} done',
                                 ),
                                 child: const Text('Clear done'),
                               ),
@@ -152,13 +154,44 @@ class HomeworkScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Delete',
             icon: Icon(Icons.close, size: 20, color: muted),
-            onPressed: () => store.update(
-              (d) => d.homework.removeWhere((x) => x.id == h.id),
-            ),
+            onPressed: () =>
+                _removeWithUndo(context, (x) => x.id == h.id, 'Deleted'),
           ),
         ],
       ),
     );
+  }
+
+  /// Removes matching homework, then offers Undo for a few seconds,
+  /// so a slip of the thumb doesn't lose anything.
+  void _removeWithUndo(
+    BuildContext context,
+    bool Function(Homework h) test,
+    String message,
+  ) {
+    final removed = <(int, Homework)>[
+      for (final (i, h) in store.data.homework.indexed)
+        if (test(h)) (i, h),
+    ];
+    if (removed.isEmpty) return;
+    store.update((d) => d.homework.removeWhere(test));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => store.update((d) {
+              for (final (i, h) in removed) {
+                if (d.homework.any((x) => x.id == h.id)) continue;
+                d.homework.insert(i.clamp(0, d.homework.length), h);
+              }
+            }),
+          ),
+        ),
+      );
   }
 
   void _openAddSheet(BuildContext context) {

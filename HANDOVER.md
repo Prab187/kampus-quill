@@ -17,7 +17,7 @@ A school planner for students: today's lessons, timetable, homework and tests, b
 | What | Where |
 |---|---|
 | App code | `lib/` |
-| Tests (53) | `test/` |
+| Tests (55) | `test/` |
 | iPhone project | `ios/` (open `ios/Runner.xcworkspace`) |
 | Setup, build and upload steps | `README.md` |
 | Text to paste into App Store Connect and TestFlight | `APP_STORE_LISTING.md` |

@@ -5,7 +5,7 @@ An iPhone school planner for students, built with Flutter. Name under the icon a
 ## Commands
 - `flutter pub get`
 - `flutter analyze` (must report no issues)
-- `flutter test` (53 tests must pass)
+- `flutter test` (55 tests must pass)
 - `flutter run` (simulator), `flutter build ios --release --no-codesign` then open `ios/Runner.xcworkspace` to archive.
 Run `flutter analyze` and `flutter test` before saying a change is done.
 
